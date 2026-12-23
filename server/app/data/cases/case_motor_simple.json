@@ -1,0 +1,67 @@
+{
+  "id": "CLM-2026-0412",
+  "scenario": "motor_insurance",
+  "status": "new",
+  "opened_at": "2026-11-12T10:00:00",
+  "summary": {
+    "en": "Motor claim: minor water damage after parking garage flooding. Complete documents, consistent quotes, low amount. Demonstrates the straight-through automated path.",
+    "zh": "车险理赔：地下车库进水致轻微水损。材料齐全、报价一致、金额较小。演示自动化直通处理路径。"
+  },
+  "documents": [
+    {
+      "id": "doc-01",
+      "kind": "record",
+      "filename": "policy-record.json",
+      "title": {"en": "Policy record (core system)", "zh": "保单记录（核心系统）"},
+      "received_at": "2026-11-12T10:00:00",
+      "trust": "high",
+      "lang": "en",
+      "content": "POLICY PA-2026-3390 | Insured: Liu Fang | Vehicle: plate Hu-B-21M5, Buick Encore 2022 | Cover: comprehensive motor | Policy period 2026-01-15 to 2027-01-14 | Deductible CNY 1,000 | Coverage limit CNY 150,000 | Prior claims: none.",
+      "notes": {"en": "Structured extract from policy core system; trusted source.", "zh": "来自保单核心系统的结构化数据；可信来源。"}
+    },
+    {
+      "id": "doc-02",
+      "kind": "pdf",
+      "filename": "claim-form-CLM-2026-0412.pdf",
+      "title": {"en": "Claim form (PDF, text extracted)", "zh": "理赔申请表（PDF，已提取文本）"},
+      "received_at": "2026-11-12T10:20:00",
+      "trust": "medium",
+      "lang": "en",
+      "content": "CLAIM FORM CLM-2026-0412 | Date of loss: 2026-11-11 | Time of loss: 03:10 | Location: underground garage, Lane 88 Hunan Road | Description: garage flooding after heavy rain, water entered exhaust and carpets. Repair shop: garage-authorised service centre. Estimated repair cost CNY 4,800. Photos attached. Police report: not applicable.",
+      "notes": {"en": "PDF text layer extracted at ingest.", "zh": "导入时提取 PDF 文本层。"}
+    },
+    {
+      "id": "doc-03",
+      "kind": "pdf",
+      "filename": "service-centre-quote.pdf",
+      "title": {"en": "Repair quote (PDF, text extracted)", "zh": "维修报价单（PDF，已提取文本）"},
+      "received_at": "2026-11-12T10:22:00",
+      "trust": "medium",
+      "lang": "en",
+      "content": "REPAIR QUOTE Q-A-3390 | Authorised service centre | Vehicle: Hu-B-21M5 | Carpet drying and replacement CNY 2,600 | Exhaust inspection and sensor replacement CNY 1,700 | Labour CNY 500 | TOTAL CNY 4,800 | Quote date: 2026-11-12 | Valid 15 days.",
+      "notes": {"en": "Itemized quote from the garage-authorised service centre.", "zh": "车库授权维修中心提供的明细报价。"}
+    },
+    {
+      "id": "doc-04",
+      "kind": "image",
+      "filename": "damage-photos.jpg",
+      "title": {"en": "Damage photos (image, simulated OCR)", "zh": "损失照片（图片，模拟 OCR）"},
+      "received_at": "2026-11-12T10:24:00",
+      "trust": "medium",
+      "lang": "en",
+      "content": "[simulated OCR of photo scene] Two photos taken 2026-11-11 08:30 showing standing water at parking slot and damp carpets inside vehicle Hu-B-21M5. Consistent with claim description.",
+      "notes": {"en": "Image processed by the (simulated) vision pipeline.", "zh": "图片由（模拟）视觉流程处理。"}
+    },
+    {
+      "id": "doc-05",
+      "kind": "note",
+      "filename": "adjuster-discovery-note.md",
+      "title": {"en": "Adjuster discovery note", "zh": "查勘员调查笔记"},
+      "received_at": "2026-11-12T11:00:00",
+      "trust": "medium",
+      "lang": "en",
+      "content": "Discovery note CLM-2026-0412: quote scope matches photos; weather records confirm heavy rain on 2026-11-10 night; no inconsistencies noted. Recommend straight-through settlement.",
+      "notes": {"en": "Internal notes supporting the automated path.", "zh": "支持自动化处理路径的内部笔记。"}
+    }
+  ]
+}

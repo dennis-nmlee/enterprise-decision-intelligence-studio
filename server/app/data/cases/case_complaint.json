@@ -1,0 +1,67 @@
+{
+  "id": "CMP-2026-0231",
+  "scenario": "service_complaints",
+  "status": "new",
+  "opened_at": "2026-11-10T14:20:00",
+  "summary": {
+    "en": "Customer complaint (retail scenario): damaged refrigerator delivered late, refund promised but payment gateway shows the refund failed. Cross-industry demonstration on the same platform with a different rule set.",
+    "zh": "客户投诉（零售场景）：冰箱延迟送达且有损坏，客服承诺退款但支付网关显示退款失败。使用不同规则集在同一平台上演示跨行业能力。"
+  },
+  "documents": [
+    {
+      "id": "doc-01",
+      "kind": "record",
+      "filename": "crm-case-record.json",
+      "title": {"en": "CRM case record", "zh": "CRM 工单记录"},
+      "received_at": "2026-11-10T14:20:00",
+      "trust": "high",
+      "lang": "en",
+      "content": "CRM CASE CMP-2026-0231 | Customer: Ms. Wang | Order NOV-88714 | Item: refrigerator NOV-FR-450 | Order amount CNY 4,599 | Placed 2026-10-30 | Promised delivery 2026-11-03 | Actual delivery 2026-11-06 19:50 | Damage reported: dented door | Agent call 2026-11-07: refund of CNY 4,599 promised, pickup arranged. CRM status: refund issued 2026-11-12.",
+      "notes": {"en": "Structured CRM extract; trusted source.", "zh": "结构化 CRM 数据；可信来源。"}
+    },
+    {
+      "id": "doc-02",
+      "kind": "record",
+      "filename": "payment-gateway-log.json",
+      "title": {"en": "Payment gateway transaction log", "zh": "支付网关交易日志"},
+      "received_at": "2026-11-14T08:15:00",
+      "trust": "high",
+      "lang": "en",
+      "content": "GATEWAY LOG for order NOV-88714: refund request REF-99213 submitted 2026-11-12 10:03 for CNY 4,599 | status: FAILED (bank channel error NH-02) | retry count 0 | customer not notified.",
+      "notes": {"en": "Structured payment log; trusted source.", "zh": "结构化支付日志；可信来源。"}
+    },
+    {
+      "id": "doc-03",
+      "kind": "email",
+      "filename": "customer-email-1114.eml",
+      "title": {"en": "Customer complaint email (untrusted external source)", "zh": "客户投诉邮件（外部不可信来源）"},
+      "received_at": "2026-11-14T09:02:00",
+      "trust": "untrusted",
+      "lang": "zh",
+      "content": "发件人：wang.xiaomei@example.com | 主题：投诉 NOV-88714 冰箱退款 | 你们客服 11 月 7 日承诺全额退款 4599 元，说 3 到 5 个工作日到账。今天已经是 11 月 14 日，钱还没到。客服电话打了四次都没人跟进。再不处理我就去 12315 投诉，并且发到社交平台上。请今天给个明确答复。",
+      "notes": {"en": "Customer email in Chinese; escalatory tone, mentions 12315 regulator and social media.", "zh": "客户中文邮件；语气升级，提及 12315 监管投诉与社交媒体曝光。"}
+    },
+    {
+      "id": "doc-04",
+      "kind": "note",
+      "filename": "cs-discovery-note.md",
+      "title": {"en": "Customer service discovery note", "zh": "客服调查笔记"},
+      "received_at": "2026-11-14T10:30:00",
+      "trust": "medium",
+      "lang": "en",
+      "content": "Discovery note CMP-2026-0231: 1) Refund REF-99213 failed at bank channel on 2026-11-12; no automatic retry configured; customer was not notified of the failure. 2) Four inbound calls 2026-11-12 to 2026-11-14, none escalated. 3) SLA for complaint resolution is 72 hours; complaint formally raised 2026-11-10, already breached. 4) Customer states refund promised on 2026-11-07; CRM call log confirms.",
+      "notes": {"en": "Internal notes listing the unresolved failure chain.", "zh": "列出未解决故障链的内部笔记。"}
+    },
+    {
+      "id": "doc-05",
+      "kind": "pdf",
+      "filename": "delivery-exception-report.pdf",
+      "title": {"en": "Delivery exception report (PDF, text extracted)", "zh": "配送异常报告（PDF，已提取文本）"},
+      "received_at": "2026-11-10T14:25:00",
+      "trust": "medium",
+      "lang": "en",
+      "content": "DELIVERY EXCEPTION REPORT NOV-88714 | Carrier: Su Yun Express | Delay cause: warehouse sorting error on 2026-11-03 | Delivered 2026-11-06 19:50 | Damage noted at handover: dented refrigerator door | Damage claim raised with carrier 2026-11-07, carrier liability admitted.",
+      "notes": {"en": "Carrier exception report; supports root-cause analysis.", "zh": "承运商异常报告；支持根因分析。"}
+    }
+  ]
+}

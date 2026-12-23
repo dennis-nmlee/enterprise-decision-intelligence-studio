@@ -1,0 +1,50 @@
+{
+  "scenario": "service_complaints",
+  "version": 2,
+  "currency": "CNY",
+  "thresholds": {
+    "first_response_hours": 24,
+    "resolution_hours": 72,
+    "auto_compensate_max": 300,
+    "escalation_contact_count": 3
+  },
+  "compensation": {
+    "sla_breach_coupon": 200,
+    "refund_retry_hours": 24,
+    "carrier_recovery": true
+  },
+  "required_documents": [
+    {
+      "id": "crm_record",
+      "label": {"en": "CRM case record", "zh": "CRM 工单记录"},
+      "condition": "always",
+      "keywords": ["crm", "case record", "工单"]
+    },
+    {
+      "id": "gateway_log",
+      "label": {"en": "Payment gateway log", "zh": "支付网关日志"},
+      "condition": "refund_status == failed",
+      "keywords": ["gateway", "refund", "网关", "退款"]
+    },
+    {
+      "id": "contact_log",
+      "label": {"en": "Customer contact history", "zh": "客户联系记录"},
+      "condition": "always",
+      "keywords": ["call", "contact", "电话", "联系"]
+    }
+  ],
+  "risk_indicators": [
+    {"id": "refund_failed_unnotified", "weight": 30, "text": {"en": "Refund failed at gateway without retry or customer notification", "zh": "退款经网关失败，未重试且未通知客户"}},
+    {"id": "sla_breach", "weight": 20, "text": {"en": "Complaint resolution SLA breached", "zh": "投诉解决时限（SLA）已超时"}},
+    {"id": "repeat_contact_no_escalation", "weight": 20, "text": {"en": "Repeated customer contacts without escalation", "zh": "客户多次联系但未升级处理"}},
+    {"id": "regulator_mention", "weight": 20, "text": {"en": "Customer mentions regulator or public social channels", "zh": "客户提及监管投诉或公开社交渠道"}},
+    {"id": "carrier_liability_admitted", "weight": 10, "text": {"en": "Carrier admitted liability (recovery opportunity)", "zh": "承运商已承认责任（可追偿）"}}
+  ],
+  "workflow_steps": [
+    {"id": "intake", "label": {"en": "Complaint intake", "zh": "投诉受理"}},
+    {"id": "reconstruction", "label": {"en": "Record reconstruction & timeline", "zh": "记录重建与时间线"}},
+    {"id": "root_cause", "label": {"en": "Root-cause & consistency check", "zh": "根因分析与一致性核查"}},
+    {"id": "resolution", "label": {"en": "Resolution decision & approval", "zh": "解决方案决策与审批"}},
+    {"id": "followup", "label": {"en": "Customer follow-up & recovery", "zh": "客户回访与追偿"}}
+  ]
+}

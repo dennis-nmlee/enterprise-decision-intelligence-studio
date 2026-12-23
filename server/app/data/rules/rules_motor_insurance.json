@@ -1,0 +1,50 @@
+{
+  "scenario": "motor_insurance",
+  "version": 3,
+  "currency": "CNY",
+  "thresholds": {
+    "auto_approve_max": 5000,
+    "investigate_score": 45,
+    "human_review_max": 50000
+  },
+  "coverage": {
+    "deductible": 1000,
+    "limit": 150000
+  },
+  "required_documents": [
+    {
+      "id": "police_report",
+      "label": {"en": "Police / traffic accident report", "zh": "交警事故认定书"},
+      "condition": "loss_amount >= 20000",
+      "keywords": ["police", "officer", "事故认定", "交警"]
+    },
+    {
+      "id": "second_quote",
+      "label": {"en": "Second independent repair quote", "zh": "第二份独立维修报价"},
+      "condition": "loss_amount >= 20000",
+      "keywords": ["quote"]
+    },
+    {
+      "id": "pre_repair_photos",
+      "label": {"en": "Pre-repair damage photos", "zh": "维修前损失照片"},
+      "condition": "always",
+      "keywords": ["photo", "damage", "照片"]
+    }
+  ],
+  "fraud_indicators": [
+    {"id": "quote_conflict", "weight": 25, "text": {"en": "Materially different repair quotes for the same damage scope", "zh": "同一损失范围的维修报价存在实质性差异"}},
+    {"id": "repaired_before_inspection", "weight": 30, "text": {"en": "Vehicle appears repaired before inspection or desk review completed", "zh": "车辆疑似在查勘定损完成前已修复"}},
+    {"id": "missing_police_report", "weight": 20, "text": {"en": "Required police report missing for a high-value loss", "zh": "高损失金额案件缺少应提供的事故认定书"}},
+    {"id": "location_mismatch", "weight": 10, "text": {"en": "Inconsistent statements about the loss location", "zh": "事故地点陈述不一致"}},
+    {"id": "storage_fee_conflict", "weight": 10, "text": {"en": "Storage fee charged although vehicle was drivable", "zh": "车辆可行驶但仍被收取停车费"}},
+    {"id": "deposit_before_review", "weight": 5, "text": {"en": "Repair deposit paid before settlement review", "zh": "理赔审核完成前已支付维修定金"}}
+  ],
+  "workflow_steps": [
+    {"id": "intake", "label": {"en": "Intake & document collection", "zh": "立案与材料收集"}},
+    {"id": "extraction", "label": {"en": "Fact extraction & timeline", "zh": "事实提取与时间线"}},
+    {"id": "investigation", "label": {"en": "Investigation & consistency check", "zh": "调查与一致性核查"}},
+    {"id": "compliance", "label": {"en": "Compliance & fraud screening", "zh": "合规与反欺诈筛查"}},
+    {"id": "decision", "label": {"en": "Recommendation & approval", "zh": "建议与审批"}},
+    {"id": "settlement", "label": {"en": "Settlement & payment", "zh": "赔付与支付"}}
+  ]
+}
