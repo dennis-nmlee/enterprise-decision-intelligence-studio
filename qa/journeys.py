@@ -1,4 +1,4 @@
-"""Repository acceptance harness. Uses a disposable HTTP fixture at a nested path."""
+"""Use a disposable HTTP fixture by default or exercise the public Pages release."""
 
 import argparse
 import contextlib
@@ -19,6 +19,10 @@ from playwright.sync_api import sync_playwright, expect
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--capture", action="store_true")
+parser.add_argument(
+    "--pages", action="store_true", help="Run against the published HTTPS demo"
+)
+pages = "https://dennis-nmlee.github.io/enterprise-decision-intelligence-studio/"
 parser.add_argument("--axe", type=Path)
 args = parser.parse_args()
 marks, problems = [], []
@@ -31,6 +35,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 @contextlib.contextmanager
 def fixture():
+    if args.pages:
+        if args.capture:
+            parser.error("Use a local fixture for updating reference screenshots")
+        print("Public deployment under test", pages, flush=True)
+        yield pages
+        return
     with tempfile.TemporaryDirectory() as temp:
         shutil.copytree(root / "public", Path(temp) / "studio")
         handler = functools.partial(Handler, directory=temp)
@@ -79,7 +89,7 @@ def exercise(browser, url, w, h, mobile):
         locale="en-US",
     )
     p = context.new_page()
-    p.set_default_timeout(4500)
+    p.set_default_timeout(15000 if args.pages else 4500)
     requests, errors = [], []
     p.on("pageerror", lambda err: errors.append(str(err)))
     p.on("request", lambda req: requests.append((req.url, req.method)))
@@ -121,8 +131,14 @@ def exercise(browser, url, w, h, mobile):
         "signed-out first render",
         metric() == "+¥1,800" and tag() == "Escalate" and width(),
     )
-    print("Loopback cold browser, ms", round((time.perf_counter() - begin) * 1000, 1))
-    p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+    print(
+        "Public" if args.pages else "Loopback",
+        "cold browser, ms",
+        round((time.perf_counter() - begin) * 1000, 1),
+    )
+    p.wait_for_function(
+        "navigator.serviceWorker.ready.then(()=>true)", timeout=30000
+    )
     check("no session cookie", not context.cookies())
     capture(p, "mobile" if mobile else "invoice")
     l("[data-doc=D2]").click()

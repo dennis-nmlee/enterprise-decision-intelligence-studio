@@ -43,7 +43,7 @@ These are planning hypotheses. At 50% conversion the pilot must save **more than
 | Why use the lowest repair quote? | It is an illustrative policy preview, pending scope reconciliation. Conflicting estimates block approval even if the minimum fits the limit. |
 | Does zero variance justify payment? | No. Compare supplier, bank details, transaction references, prior settlement and delegated authority externally. A forged, internally consistent pack can pass the parser. |
 | Could an operator manipulate the threshold? | Yes in this sandbox. Change it and inspect the audit entries. Production would require an independent policy owner, signed releases, segregation of duties and immutable retention. |
-| Does the project work in Shanghai? | The local engine avoids remote dependencies after load. A mainland network test is still required. See the [field protocol](RESEARCH.md). |
+| Does the project work in Shanghai? | The local engine avoids remote dependencies after load. [Six Shanghai broadband probes returned the expected page](PUBLISH.md). Check a phone and the intended office network before relying on them. |
 | Why decline the project? | Set realisation to zero. Time freed without cash value, demand or a measurable redeployment plan does not fund the initiative. |
 
 ### How this revision was built

@@ -2,7 +2,7 @@
 
 **Decision for the public demo, 24 December 2026** · Keep the complete decision path on the visitor’s device. Use a static HTTPS host with relative asset paths. Retain FastAPI for separate local exploration. No model account, remote inference, visitor credentials or server-side case database belongs in the public path.
 
-**决策依据** · 首选浏览器本地运算。首次访问仍需联网。访客可核对原文、改规则、重算并质疑投资回报。网页托管方能看到访问请求，演示只使用虚构数据。中国大陆实际访问速度与成功率仍须实测。
+**决策依据** · 首选浏览器本地运算。首次访问仍需联网。访客可核对原文、改规则、重算并质疑投资回报。网页托管方能看到访问请求，演示只使用虚构数据。[上海及大陆测试结果](PUBLISH.md)只代表测试当时的网络情况。
 
 ## Which alternative survives a cold visit?
 
@@ -29,6 +29,8 @@ A fourth option is [self-hosted Pyodide](https://pyodide.org/en/stable/usage/wor
 - [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [limits](https://developers.cloudflare.com/workers/platform/limits/) give 100,000 dynamic requests per day and 10 ms CPU per invocation on Free. Direct static asset requests are free and unlimited. The compute allowance does not include external model fees.
 
 ## Mainland access remains a separate acceptance test
+
+[See the actual GitHub Pages tests and previous host failure](PUBLISH.md). Repeat the following checks after host changes.
 
 [Cloudflare’s China Network](https://developers.cloudflare.com/china-network/) describes cross-border latency and reliability risks. Its in-country service requires a separate Enterprise subscription and domain filing or licensing. Free global hosting provides no evidence of Shanghai reachability. [Alibaba Cloud browser monitoring](https://www.alibabacloud.com/help/en/cms/cloudmonitor-1-0/user-guide/overview-of-browser-detection) is usage-billed and was excluded from the zero-spend plan.
 

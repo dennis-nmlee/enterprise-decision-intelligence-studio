@@ -1,10 +1,10 @@
 # EDIS v2 · Release acceptance | 验收记录
 
-**24 December 2026, UTC+8** · [Live case](https://edis-studio.gni.chatgpt.site/) · [90-second recording](https://edis-studio.gni.chatgpt.site/watch.html) · [Architecture and 27 ranked findings](DECISIONS.md) · [Browser code](../public/) · [Python policy](../server/app/engine/studio.py) · [Commercial assumptions](RELEASE.md)
+**24 December 2026, UTC+8** · [Live case](https://dennis-nmlee.github.io/enterprise-decision-intelligence-studio/) · [90-second recording](https://dennis-nmlee.github.io/enterprise-decision-intelligence-studio/watch.html) · [Architecture and 27 ranked findings](DECISIONS.md) · [Browser code](../public/) · [Python policy](../server/app/engine/studio.py) · [Commercial assumptions](RELEASE.md)
 
-**Decision.** Ready for a fictional portfolio walkthrough. The anonymous public path, changes to evidence and policy, escalation, local review and economic downside were exercised. Payment authority, accuracy on real documents and mainland network reachability remain unverified.
+**Decision.** Ready for a fictional portfolio walkthrough. The anonymous public path, changes to evidence and policy, escalation, local review and economic downside were exercised. Six Shanghai broadband checks received the expected title and two mainland browser loads rendered the invoice. [Delivery results and limitations](PUBLISH.md) include failures elsewhere. Payment authority and accuracy on real documents remain unverified.
 
-**中文结论**　公开链接已在云端浏览器完成匿名操作。调整容差后差额仍在，添加模拟贷项后差额归零。实测范围包括本地重算、证据定位、人工复核模拟、故障回退与投资回报压力测试。未验证中国大陆实际网络、实体手机、生产权限或真实单据准确率。
+**中文结论**　公开链接已在云端浏览器完成匿名操作。调整容差后差额仍在，添加模拟贷项后差额归零。实测范围包括本地重算、证据定位、人工复核模拟、故障回退与投资回报压力测试。上海三家运营商共六个家庭宽带节点均返回正确标题。大陆同一测试节点的 Chrome 和 Edge 均显示发票界面。尚未验证实体手机、微信、生产权限或真实单据准确率。
 
 The [GitHub Actions run for the tested revision](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/actions/runs/51402473767) independently passed Python tests, parity and baseline replay, browser checks and packaging.
 
@@ -24,7 +24,11 @@ The [GitHub Actions run for the tested revision](https://github.com/dennis-nmlee
 
 The release is based on [6057ff1](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/commit/6057ff179f56e8568a41a67b6b633536ed880575). The clean GitHub checkout under test was [abcfc9a](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/commit/abcfc9ae7319db5ffb35bdf48116833399f4a13b), Git tree `644063d7a0dee33b983c3e91fef8d8b7d00ec49e`. Publication recreated the local commits through the authorized GitHub connection. Commit metadata differs. Each tree was compared with its local source before moving the branch. The evidence commit adds reports and reproduction material.
 
-## Public verification
+## GitHub Pages
+
+[Published release fef4bb5](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/tree/fef4bb53aeedd8ea8108148ac864b78868cb8032) is the primary demo. All ten deployed files matched the package. A separate automated cloud Chrome journey took 35.953 seconds from the first interaction to the Chinese downside calculation. The clock excludes navigation. The video played to 90 seconds. See the [network evidence and full test scope](PUBLISH.md).
+
+## Earlier hosting trial
 
 The public audience was set to anyone with the URL. In a fresh cloud Chrome tab, the live site opened directly on AP-2048 without an account prompt. Starting at the first interaction, the automated operator checked the receipt, applied ¥2,000 tolerance, restored defaults, saved the illustrative credit, checked seven tool calls, signed as Reviewer-01, set realised savings to zero and switched to Chinese in **36.866 seconds**. Reset restored +¥1,800. The separate film played with both caption lines. This timing excludes cold navigation and does not measure human comprehension. There has been no hiring-manager study.
 
@@ -53,7 +57,7 @@ Separate coding agents challenged the implementation and the release owner reran
 | Business owner | A prior-payment warning initially passed a matched invoice. Added EN/中文 holds. Removed stale notifications after case changes. The model loses ¥120,000 at zero conversion. | No bank or ledger integration. One text record can provide several fields. Verify independence manually. |
 | Security and privacy | Quarantined data affected the old pipeline and provider errors leaked text. Isolate full records, restrict prompts to counts and flags, use inert text and block stale approval. | Heuristic screening is partial. Browser history is mutable. Local FastAPI is single-user only. |
 
-**Failures retained in the record.** The old timeout and stale review are reproducible. Early browser harness failures came from counting hidden dialog elements and a CSP-incompatible wait predicate. Selectors and waits were corrected without weakening the policy. The initial system Chromium launcher lacked its binary. The release run used an explicitly selected Chromium executable. No mainland-based probe, physical iPhone, Safari, Docker build or live model account was tested.
+**Failures retained in the record.** The old timeout and stale review are reproducible. Early browser harness failures came from counting hidden dialog elements and a CSP-incompatible wait predicate. Selectors and waits were corrected without weakening the policy. The initial system Chromium launcher lacked its binary. The release run used an explicitly selected Chromium executable. A subsequent mainland test exposed the first host’s block page and prompted the move to GitHub Pages. No physical iPhone, Safari, Docker build or live model account was tested.
 
 ## Reproduce
 

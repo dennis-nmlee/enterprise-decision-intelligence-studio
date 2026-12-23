@@ -1,6 +1,6 @@
 # EDIS · Enterprise Decision Intelligence Studio | 企业智能决策工作台
 
-**[Try Live Demo / 体验在线演示](https://edis-studio.gni.chatgpt.site/)**　·　**[Watch 90-second demo / 90秒演示](https://edis-studio.gni.chatgpt.site/watch.html)**　·　**[View architecture, source code and test evidence / 查看架构、源代码及测试证据](docs/ACCEPTANCE.md)**
+**[Try Live Demo / 体验在线演示](https://dennis-nmlee.github.io/enterprise-decision-intelligence-studio/)**　·　**[Watch 90-second demo / 90秒演示](https://dennis-nmlee.github.io/enterprise-decision-intelligence-studio/watch.html)**　·　**[View architecture, source code and test evidence / 查看架构、源代码及测试证据](docs/ACCEPTANCE.md)**
 
 A supplier invoices **¥46,800**. Purchasing ordered **¥45,000**. The warehouse accepted **¥45,000**. The supplier mentions express freight. Who agreed to the extra ¥1,800?
 
@@ -57,6 +57,7 @@ The original graph, seeded case packs, dashboard, audit chain, command palette a
 
 ## Engineering evidence
 
+- [Shanghai carrier results and mainland browser tests / 上海三网及大陆浏览器实测](docs/PUBLISH.md)
 - [Acceptance, reproduction commands and release status](docs/ACCEPTANCE.md) · [Architecture, risks and ranked audit](docs/DECISIONS.md) · [Hosting and Shanghai role research](docs/RESEARCH.md)
 - [Browser controller](public/engine.js) · [Python reference](server/app/engine/studio.py) · [Decision workspace](public/app.js) · [FastAPI](server/app/main.py)
 - [Held-out evaluation](evaluation/README.md) · [Original replay](docs/legacy-check/README.md) · [Browser checks](qa/journeys.py) · [Security checks](docs/security-results.txt)
