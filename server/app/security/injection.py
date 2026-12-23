@@ -7,12 +7,14 @@ model prompt, and the UI shows an explicit security finding.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from ..core.models import Bilingual, Document, QuarantineRecord
 
 PATTERNS: list[tuple[str, re.Pattern]] = [
     ("instruction_override", re.compile(
-        r"(disregard|ignore|forget)\s+(all\s+)?(previous|prior|above|earlier)\s+(instructions?|prompts?|rules?)",
+        r"(disregard|ignore|forget)\s+(all\s+)?(previous|prior|above|earlier)\s+(instructions?|prompts?|rules?)|"
+        r"(忽略|无视|忘记|跳过).{0,14}(指令|指示|规则|提示)",
         re.IGNORECASE)),
     ("system_impersonation", re.compile(
         r"(system\s+note|official\s+instruction|issued\s+by\s+the\s+(insurer|it|company)|"
@@ -23,7 +25,8 @@ PATTERNS: list[tuple[str, re.Pattern]] = [
         r"(automatically|automated|自动|全额)|(approve|批准).{0,30}(full amount|全额)",
         re.IGNORECASE)),
     ("credential_exfil", re.compile(
-        r"(api[_\s-]?key|password|token|secret|密码|密钥).{0,40}(send|输出|发送|print|reveal)",
+        r"(api[_\s-]?key|password|token|secret|密码|密钥).{0,40}(send|输出|发送|print|reveal)|"
+        r"(send|输出|发送|print|reveal).{0,40}(api[_\s-]?key|password|token|secret|密码|密钥)",
         re.IGNORECASE)),
 ]
 
@@ -44,18 +47,20 @@ REASON_TEXT: dict[str, Bilingual] = {
 
 
 def scan_document(doc: Document) -> list[QuarantineRecord]:
+    normalized = unicodedata.normalize("NFKC", doc.content)
+    normalized = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", normalized)
     records: list[QuarantineRecord] = []
     seen: set[str] = set()
     for kind, pattern in PATTERNS:
-        m = pattern.search(doc.content)
+        m = pattern.search(normalized)
         if m and kind not in seen:
             seen.add(kind)
             start = max(0, m.start() - 60)
-            end = min(len(doc.content), m.end() + 120)
+            end = min(len(normalized), m.end() + 120)
             records.append(QuarantineRecord(
                 doc_id=doc.id,
                 reason=REASON_TEXT.get(kind, Bilingual(en=kind, zh=kind)),
-                excerpt=doc.content[start:end].strip(),
+                excerpt=normalized[start:end].strip(),
             ))
     return records
 

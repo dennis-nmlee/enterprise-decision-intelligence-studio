@@ -70,10 +70,13 @@ def _decide_motor(case: Case, facts: list[Fact], findings: list[Finding], rules:
     score, rules_fired = compute_risk_score(findings, rules)
     missing = [f for f in findings if f.agent == "document" and "missing_evidence" in f.tags]
     high = [f for f in findings if f.severity == "high"]
-    injection = [f for f in findings if "security" in f.tags]
 
     reasons: list[Bilingual] = []
-    if score >= investigate_at:
+    if not quotes:
+        action = "request_documents"
+        reasons.append(Bilingual(en="No eligible repair amount. Request a trusted quote.",
+                                 zh="没有可用维修金额，请补充可信报价。"))
+    elif score >= investigate_at:
         action = "investigate"
         reasons.append(Bilingual(
             en=f"Risk score {score:.0f} >= investigation threshold {investigate_at:.0f} (configured rule).",
@@ -89,7 +92,7 @@ def _decide_motor(case: Case, facts: list[Fact], findings: list[Finding], rules:
             en=f"Risk score {score:.0f} below threshold and documents complete.",
             zh=f"风险评分 {score:.0f} 低于阈值且材料齐全。"))
 
-    requires_human = (payout > auto_max) or (score >= investigate_at) or bool(high)
+    requires_human = payout > auto_max or action != "approve_payout" or bool(high)
     if payout > auto_max:
         reasons.append(Bilingual(
             en=f"Estimated payout {payout:,.0f} CNY exceeds auto-approval limit {auto_max:,.0f} CNY.",
@@ -119,6 +122,12 @@ def _decide_motor(case: Case, facts: list[Fact], findings: list[Finding], rules:
         Bilingual(en="Schedule a post-repair inspection and obtain pre-repair photographs or dashcam footage.",
                   zh="安排修复后查验，并补充维修前照片或行车记录仪视频。"),
     ]
+
+    if action == "approve_payout":
+        next_steps = [Bilingual(en="Confirm the rule inputs and record this simulated recommendation.",
+                                zh="核对规则输入，记录模拟建议。")]
+    elif not quotes:
+        next_steps = [Bilingual(en="Request and verify a repair quote.", zh="索取并核实维修报价。")]
 
     return Decision(
         action=action, action_text=ACTIONS[action], payout=payout, currency="CNY",
@@ -170,7 +179,9 @@ def _decide_complaint(case: Case, facts: list[Finding] | list[Fact], findings: l
         Bilingual(en="Configure an automatic gateway-failure alert to prevent recurrence.",
                   zh="配置网关失败自动告警，防止同类问题再次发生。"),
     ]
-    requires_human = regulator or coupon > auto_max
+    requires_human = action == "escalate" or coupon > auto_max or any(
+        f.severity == "high" or "missing_evidence" in f.tags for f in findings
+    )
     return Decision(
         action=action, action_text=ACTIONS[action], payout=coupon, currency="CNY",
         fraud_score=score, requires_human_approval=requires_human,

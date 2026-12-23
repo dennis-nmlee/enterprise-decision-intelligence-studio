@@ -1,23 +1,29 @@
 """FastAPI application entry point.
 
 Serves the REST API under /api and the static bilingual SPA from web/.
-Run:  uvicorn app.main:app --host 0.0.0.0 --port 8000  (from server/)
+Run:  uvicorn app.main:app --host 127.0.0.1 --port 8000  (from server/)
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import re
+import secrets
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .agents.orchestrator import evidence_graph_payload, run_analysis
 from .core.config import VERSION, settings
 from .engine.dashboard import compute_metrics, load_ops
 from .providers.openai_compat import OpenAICompatProvider
 from .providers.simulated import SimulatedProvider
-from .store import store, valid_scenario_name, validate_rules
+from .store import store, valid_scenario_name
+from .security.audit import AuditUnavailable
 
 WEB_DIR = Path(__file__).resolve().parent.parent.parent / "web"
 
@@ -38,13 +44,23 @@ def err(status: int, en: str, zh: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"en": en, "zh": zh})
 
 
+_alias_key = secrets.token_bytes(32)
+
+
+def _alias(name: str) -> str:
+    # A stable label within this process only. No comments or raw names on disk.
+    if re.fullmatch(r"Reviewer-[0-9]{2}", name.strip()):
+        return name.strip()
+    return "demo-" + hmac.new(_alias_key, name.strip().encode(), hashlib.sha256).hexdigest()[:12]
+
+
 class AnalyzeBody(BaseModel):
-    actor: str = "demo-user"
+    actor: str = Field(default="demo-user", max_length=80)
 
 
 class ApproveBody(BaseModel):
-    approver: str
-    comment: str = ""
+    approver: str = Field(max_length=80)
+    comment: str = Field(default="", max_length=1000)
 
 
 class RulesBody(BaseModel):
@@ -52,8 +68,8 @@ class RulesBody(BaseModel):
 
 
 class AssumptionsBody(BaseModel):
-    implementation_cost: float | None = None
-    monthly_run_cost: float | None = None
+    implementation_cost: float | None = Field(default=None, ge=0, le=10**12)
+    monthly_run_cost: float | None = Field(default=None, ge=0, le=10**12)
     stage_time_reduction: dict[str, float] | None = None
 
 
@@ -67,6 +83,7 @@ def meta() -> dict:
         "mode": settings.mode,
         "provider": provider.name,
         "provider_simulated": provider.simulated,
+        "reviewer_authenticated": False,
         "simulated_label": {
             "en": ("DETERMINISTIC OFFLINE DEMO - AI narration is simulated; "
                    "all analysis, scores and calculations are computed locally."),
@@ -74,8 +91,8 @@ def meta() -> dict:
         },
         "languages": ["en", "zh"],
         "privacy_note": {
-            "en": "Offline mode: no data leaves this server.",
-            "zh": "离线模式：任何数据都不会离开本服务器。",
+            "en": "Use fictional data. Offline narration runs locally. Live narration sends counts and decision flags.",
+            "zh": "仅供虚构数据使用。离线摘要在本地生成，实时摘要只发送汇总数与决策标识。",
         },
     }
 
@@ -119,18 +136,24 @@ def analyze_case(case_id: str, body: AnalyzeBody | None = None) -> dict:
     provider = get_provider()
     try:
         analysis = run_analysis(case, rules, load_ops(), provider)
-    except Exception as exc:  # user-readable failure, never a stack trace
-        store.audit.record(body.actor if body else "demo-user", "analyze_error", case_id,
-                           {"error": str(exc)[:300]})
-        raise err(500, f"Analysis failed: {str(exc)[:200]}",
-                  f"分析失败：{str(exc)[:200]}") from exc
-    store.save_analysis(analysis)
-    store.audit.record(body.actor if body else "demo-user", "analyze", case_id, {
-        "findings": len(analysis.findings),
-        "decision": analysis.decision.action if analysis.decision else None,
-        "provider": provider.name,
-    })
-    return {"case_id": case_id, "ok": True, "finding_count": len(analysis.findings)}
+    except Exception:
+        store.audit.record(_alias(body.actor if body else "demo-user"), "analyze_error", case_id)
+        raise err(500, "Local analysis failed. Check the rules and retry.",
+                  "本地分析失败，请检查规则后重试。") from None
+    with store.lock:
+        if rules is not store.get_rules(case.scenario):
+            raise err(409, "Rules changed. Run the analysis again.", "规则已更改，请重新分析。")
+        store.audit.record(_alias(body.actor if body else "demo-user"), "analyze", case_id, {
+            "findings": len(analysis.findings),
+            "decision": analysis.decision.action if analysis.decision else None,
+            "provider": analysis.provider_mode,
+            "fallback": analysis.provider_fallback,
+            "rule_version": analysis.rule_version,
+        })
+        store.save_analysis(analysis)
+    return {"case_id": case_id, "ok": True, "finding_count": len(analysis.findings),
+            "provider_mode": analysis.provider_mode, "provider_fallback": analysis.provider_fallback,
+            "rule_version": analysis.rule_version}
 
 
 @app.get("/api/cases/{case_id}/analysis")
@@ -146,26 +169,25 @@ def get_analysis(case_id: str) -> dict:
 
 @app.post("/api/cases/{case_id}/approve")
 def approve(case_id: str, body: ApproveBody) -> dict:
-    analysis = store.get_analysis(case_id)
-    if not analysis:
-        raise err(422, "Run the analysis before approving an outcome.",
-                  "审批前请先运行分析。")
-    decision = analysis.decision
-    if not decision:
-        raise err(422, "No decision to approve.", "没有可审批的决策。")
-    if not decision.requires_human_approval:
-        # Still auditable, but explicit: this path was auto-eligible.
-        store.audit.record(body.approver, "auto_path_confirmed", case_id, {"comment": body.comment})
-        return {"ok": True, "auto_eligible": True}
-    if not body.approver.strip():
-        raise err(422, "A named approver is required for consequential decisions.",
-                  "重大决策必须由具名审批人确认。")
-    store.audit.record(body.approver, "decision_approved", case_id, {
-        "action": decision.action, "payout": decision.payout, "comment": body.comment})
-    case = store.get_case(case_id)
-    if case:
+    with store.lock:
+        analysis = store.get_analysis(case_id)
+        case = store.get_case(case_id)
+        if not analysis or not case or not analysis.decision:
+            raise err(422, "Run a current analysis before approving.", "审批前请先按当前规则运行分析。")
+        if case.status == "approved":
+            raise err(409, "This recommendation was already reviewed.", "该建议已完成审核。")
+        decision = analysis.decision
+        if decision.requires_human_approval and not body.approver.strip():
+            raise err(422, "Use a fictional reviewer alias for this simulated approval.",
+                      "模拟审批请填写虚构审核人代号。")
+        alias = _alias(body.approver or "demo-user")
+        auto = not decision.requires_human_approval
+        store.audit.record(alias, "auto_path_confirmed" if auto else "decision_approved", case_id, {
+            "action": decision.action, "payout": decision.payout, "rule_version": analysis.rule_version,
+            "comment_supplied": bool(body.comment.strip()), "simulated": True,
+        })
         case.status = "approved"
-    return {"ok": True, "auto_eligible": False}
+        return {"ok": True, "auto_eligible": auto, "simulated": True, "alias": alias}
 
 
 # ------------------------------------------------------------------ rules
@@ -182,21 +204,27 @@ def put_rules(scenario: str, body: RulesBody) -> dict:
     if scenario not in store.rules and not valid_scenario_name(scenario):
         raise err(422, "Scenario name must be lowercase letters/digits/underscore.",
                   "场景名须为小写字母、数字或下划线。")
-    try:
-        merged = store.update_rules(scenario, body.payload)
-    except ValueError as exc:
-        raise err(422, f"Rule validation failed: {exc}", f"规则校验失败：{exc}") from exc
-    store.audit.record("business-owner", "rules_updated", scenario,
-                       {"version": merged.get("version"), "keys": sorted(body.payload.keys())})
+    with store.lock:
+        if not store.audit.verify_chain():
+            raise AuditUnavailable
+        try:
+            merged = store.update_rules(scenario, body.payload)
+        except ValueError as exc:
+            raise err(422, f"Rule validation failed: {exc}", f"规则校验失败：{exc}") from exc
+        store.audit.record("business-owner", "rules_updated", scenario,
+                           {"version": merged["version"]})
     return merged
 
 
 @app.post("/api/rules/{scenario}/reset")
 def reset_rules(scenario: str) -> dict:
-    reset = store.reset_rules(scenario)
-    if reset is None:
-        raise err(404, f"No packaged default for '{scenario}'", f"场景“{scenario}”没有默认规则")
-    store.audit.record("business-owner", "rules_reset", scenario, {})
+    with store.lock:
+        if not store.audit.verify_chain():
+            raise AuditUnavailable
+        reset = store.reset_rules(scenario)
+        if reset is None:
+            raise err(404, f"No packaged default for '{scenario}'", f"场景“{scenario}”没有默认规则")
+        store.audit.record("business-owner", "rules_reset", scenario, {"version": reset["version"]})
     return reset
 
 
@@ -248,6 +276,23 @@ def audit_verify() -> dict:
 
 
 # ---------------------------------------------------------- error shaping
+@app.exception_handler(AuditUnavailable)
+async def audit_unavailable(request, exc):
+    return JSONResponse(status_code=503, content={"error": {
+        "en": "Audit storage unavailable. Stop changes and restore a verified local backup.",
+        "zh": "审计存储不可用，请暂停更改并恢复已验证的本地备份。",
+    }})
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error(request, exc):
+    # FastAPI defaults echo bad inputs. Keep free text out of error responses.
+    return JSONResponse(status_code=422, content={"error": {
+        "en": "Invalid input. Check required fields, lengths and numeric ranges.",
+        "zh": "输入无效，请检查必填项、长度和数值范围。",
+    }})
+
+
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request, exc: HTTPException):  # noqa: ANN001
     detail = exc.detail

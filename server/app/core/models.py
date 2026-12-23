@@ -131,3 +131,5 @@ class Analysis(BaseModel):
     agent_runs: list[AgentRun] = Field(default_factory=list)
     decision: Optional[Decision] = None
     provider_mode: Literal["offline_simulated", "live"] = "offline_simulated"
+    provider_fallback: bool = False
+    rule_version: int = 0

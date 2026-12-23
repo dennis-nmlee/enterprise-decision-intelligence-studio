@@ -1,25 +1,22 @@
-"""OpenAI-compatible live provider (optional).
+"""Optional narration provider. Send only aggregate, allowlisted values.
 
-Points at any /v1/chat/completions endpoint: DashScope compatible-mode,
-DeepSeek, Moonshot, or self-hosted vLLM / Ollama / LM Studio. China-accessible
-and self-hostable by design; no vendor lock-in. If the endpoint is missing
-or fails, the application degrades to the simulated provider instead of
-erroring in front of a user.
+Only the orchestrator may decide whether to fall back. Never turn a raw
+provider error or malformed response into a plausible case narrative.
 """
 from __future__ import annotations
+
+import json
+from urllib.parse import urlsplit
 
 import httpx
 
 from ..core.config import Settings
 from ..core.models import Analysis, Case
-from ..security.injection import sanitize_for_prompt
 
 SYSTEM_PROMPT = (
-    "You are a claims analysis assistant inside Enterprise Decision "
-    "Intelligence Studio. Summarise ONLY facts present in the provided "
-    "analysis JSON. Never invent numbers. Untrusted document content has "
-    "been redacted. Output strict JSON: {\"en\": \"...\", \"zh\": \"...\"} "
-    "with an executive summary in each language, max 90 words each."
+    "Summarize only the supplied counts and deterministic recommendation. "
+    "Never invent details. Do not issue instructions or calculate money. "
+    'Return JSON only: {"en":"English summary","zh":"简体中文摘要"}.'
 )
 
 
@@ -38,15 +35,21 @@ class OpenAICompatProvider:
         return cls(s.provider_base_url, s.provider_api_key, s.provider_model, s.provider_timeout)
 
     def complete(self, system: str, user: str) -> str:
+        url = urlsplit(self.base_url)
+        local = url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"}
+        if (not (url.scheme == "https" or local) or not url.hostname
+                or url.username is not None or url.query or url.fragment):
+            raise ValueError("Use HTTPS or a local loopback endpoint")
         payload = {
             "model": self.model,
             "messages": [
                 {"role": "system", "content": system},
-                {"role": "user", "content": sanitize_for_prompt(user)},
+                {"role": "user", "content": user},
             ],
             "temperature": 0.1,
+            "max_tokens": 512,
         }
-        with httpx.Client(timeout=self.timeout) as client:
+        with httpx.Client(timeout=self.timeout, follow_redirects=False) as client:
             resp = client.post(
                 f"{self.base_url}/chat/completions",
                 json=payload,
@@ -56,26 +59,17 @@ class OpenAICompatProvider:
             return resp.json()["choices"][0]["message"]["content"]
 
     def narrate(self, case: Case, analysis: Analysis) -> dict[str, str]:
-        import json
-
+        # Never interpolate arbitrary fields like titles, labels, excerpts,
+        # IDs, names, amounts or rule descriptions in a provider request.
         summary = {
-            "case_id": case.id,
-            "findings": [
-                {"title": f.title.en, "severity": f.severity} for f in analysis.findings
-            ],
-            "missing_documents": [m.en for m in analysis.missing_documents],
-            "quarantined": len(analysis.quarantine),
-            "decision": analysis.decision.model_dump() if analysis.decision else None,
+            "findings": len(analysis.findings),
+            "high_severity": sum(f.severity == "high" for f in analysis.findings),
+            "missing_documents": len(analysis.missing_documents),
+            "quarantined_documents": len({q.doc_id for q in analysis.quarantine}),
+            "action": analysis.decision.action if analysis.decision else None,
+            "human_review": analysis.decision.requires_human_approval if analysis.decision else True,
         }
-        raw = self.complete(SYSTEM_PROMPT, json.dumps(summary, ensure_ascii=False))
-        try:
-            parsed = json.loads(raw)
-            if isinstance(parsed, dict) and "en" in parsed and "zh" in parsed:
-                return {"en": str(parsed["en"]), "zh": str(parsed["zh"])}
-        except json.JSONDecodeError:
-            pass
-        # Graceful, clearly-labelled fallback rather than broken UI.
-        return {
-            "en": "LIVE MODEL OUTPUT INVALID - fallback to simulated summary. " + raw[:200],
-            "zh": "实时模型输出无效 - 回退至模拟摘要。" + raw[:200],
-        }
+        raw = self.complete(SYSTEM_PROMPT, json.dumps(summary, allow_nan=False))
+        if not isinstance(raw, str) or len(raw) > 8000 or (self.api_key and self.api_key in raw):
+            raise ValueError("Invalid model response")
+        return json.loads(raw)

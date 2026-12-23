@@ -41,7 +41,7 @@ async function boot() {
     META = await API.meta();
     document.getElementById("versionTag").textContent = "v" + META.version;
     const badge = document.getElementById("modeBadge");
-    badge.textContent = META.mode === "live" ? "LIVE MODEL" : "OFFLINE DEMO";
+    badge.textContent = META.mode === "live" ? "LIVE CONFIG" : "OFFLINE DEMO";
     if (META.mode === "live") {
       badge.style.background = "rgba(22,128,60,.25)"; badge.style.color = "#4ade80";
       badge.style.borderColor = "rgba(74,222,128,.4)";
@@ -59,7 +59,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(elm => { elm.textContent = t(elm.getAttribute("data-i18n")); });
   document.getElementById("langEn").classList.toggle("active", LANG === "en");
   document.getElementById("langZh").classList.toggle("active", LANG === "zh");
-  document.getElementById("simPill").textContent = t("app.simulated");
+  document.getElementById("simPill").textContent = META?.mode === "live" ? (LANG === "zh" ? "可选模型摘要" : "Optional narration") : t("app.simulated");
   const pi = document.getElementById("palette-input");
   if (pi) pi.placeholder = t("pal.placeholder");
   Theme.apply();
@@ -657,7 +657,7 @@ function renderAgentsTab(body, analysis) {
         </div>
         <div class="agent-body">
           <div style="font-size:12.5px;color:var(--ink-600);margin-bottom:10px">
-            <span class="badge sim">simulated</span> ${esc(L(run.narrative))}
+            <span class="badge sim">${run.agent === "document" ? esc(analysis.provider_mode) : (LANG === "zh" ? "规则处理" : "deterministic")}</span> ${esc(L(run.narrative))}
           </div>
           ${run.findings.length ? run.findings.map(f => findingHtml(f)).join("") : `<div class="empty" style="padding:10px 0">${t("empty.findings")}</div>`}
         </div>
@@ -723,7 +723,7 @@ function renderDecisionTab(body, analysis, caseData) {
       <div class="card" style="margin:0">
         <h3>${t("dec.steps")}</h3>
         <ol class="steps">${d.next_steps.map(s => `<li>${esc(L(s))}</li>`).join("")}</ol>
-        <div id="approvalPanel">
+        <div id="approvalPanel"><p>${LANG === "zh" ? "审批演示，请使用虚构代号。身份未经验证。" : "Simulation only. Use an alias. Identity is unverified."}</p>
           <h3 style="margin-top:10px">${t("dec.human")}</h3>
           <div class="rule-row"><label>${t("dec.approver")}</label><input type="text" id="approverInput" style="width:180px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink-900)"></div>
           <div class="rule-row"><label>${t("dec.comment")}</label><input type="text" id="commentInput" style="width:240px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink-900)"></div>

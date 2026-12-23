@@ -40,7 +40,12 @@ def _has(text: str, *words: str) -> bool:
 
 
 # ---------------------------------------------------------------- document
-def run_document_agent(case: Case, rules: dict) -> AgentRun:
+def run_document_agent(case: Case, rules: dict, original: Case | None = None) -> AgentRun:
+    if original is None:
+        original = case
+        case = case.model_copy(update={
+            "documents": [d for d in case.documents if not scan_document(d)]
+        })
     findings: list[Finding] = []
     tags: list[str] = []
     loss_amount = _loss_amount(case)
@@ -53,6 +58,10 @@ def run_document_agent(case: Case, rules: dict) -> AgentRun:
         present = False
         for d in case.documents:
             if d.trust == "untrusted":
+                continue
+            if req["id"] == "pre_repair_photos" and (
+                d.kind != "image" or _has(d.content, "repaired", "newly painted", "已修复")
+            ):
                 continue
             for sentence in re.split(r"[.;；。|]", d.content):
                 low = sentence.lower()
@@ -74,12 +83,11 @@ def run_document_agent(case: Case, rules: dict) -> AgentRun:
                               f"需提供“{req['label']['zh']}”，但在任何可信材料中均未发现。")),
                 evidence=[d.id for d in case.documents], confidence=0.95,
                 tags=["missing_evidence", f"missing_{req['id']}"]))
-    for d in case.documents:
-        records = scan_document(d)
-        for q in records:
+    for d in original.documents:
+        for n, q in enumerate(scan_document(d), 1):
             tags.append("injection_attempt")
             findings.append(_finding(
-                "document", f"doc-sec-{d.id}", "high",
+                "document", f"doc-sec-{d.id}-{n}", "high",
                 Bilingual(en=f"Prompt injection attempt quarantined in {d.filename}",
                           zh=f"{d.filename} 中发现并隔离提示注入攻击"),
                 Bilingual(en=(f"Untrusted document '{d.filename}' contains embedded instructions "
@@ -112,11 +120,13 @@ def _loss_amount(case: Case) -> float:
     best = 0.0
     exclude = ("limit", "deductible", "coverage", "保额", "免赔")
     for d in case.documents:
+        if d.trust == "untrusted":
+            continue
         for sentence in re.split(r"[.;；。|]", d.content):
             low = sentence.lower()
             if any(x in low for x in exclude):
                 continue
-            for raw in re.findall(r"(?:CNY|RMB|¥|元)\s?([\d,]+)", sentence):
+            for raw in re.findall(r"(?:CNY|RMB|¥|元)\s?(\d[\d,]*)", sentence):
                 best = max(best, float(raw.replace(",", "")))
     return best
 
@@ -144,7 +154,7 @@ def run_investigator_agent(case: Case, facts: list[Fact], events: list[TimelineE
     for a, b in conflicts:
         if a.label == "repair_cost":
             findings.append(_finding(
-                "investigator", "inv-quote-conflict", "high",
+                "investigator", f"inv-quote-conflict-{a.id}-{b.id}", "high",
                 Bilingual(en="Conflicting repair quotes for the same damage scope",
                           zh="同一损失范围的维修报价相互矛盾"),
                 Bilingual(en=(f"Quote totals differ: {a.value} CNY (document {a.doc_id}) vs "
@@ -224,14 +234,14 @@ def run_investigator_agent(case: Case, facts: list[Fact], events: list[TimelineE
                           zh="客户邮件提及向 12315 投诉并在社交平台曝光；舆情风险具有时效性。"),
                 evidence=[d.id for d in case.documents if "12315" in d.content or "social" in d.content.lower()],
                 confidence=0.9, tags=["regulator_mention"]))
-        if "none escalated" in low or "没(有)?人跟进" in all_text:
+        if "none escalated" in low or re.search(r"没(有)?人跟进", all_text):
             findings.append(_finding(
                 "investigator", "inv-repeat-contact", "medium",
                 Bilingual(en="Repeated customer contacts without escalation",
                           zh="客户多次联系但未升级处理"),
                 Bilingual(en="Four inbound calls over 2026-11-12 to 2026-11-14 with none escalated to a supervisor.",
                           zh="2026-11-12 至 2026-11-14 期间客户来电四次，均未升级至主管。"),
-                evidence=[d.id for d in case.documents if "escalat" in d.content.lower() or "跟进" in d],
+                evidence=[d.id for d in case.documents if "escalat" in d.content.lower() or "跟进" in d.content],
                 confidence=0.85, tags=["repeat_contact_no_escalation"]))
         if "liability admitted" in low:
             findings.append(_finding(
@@ -322,11 +332,9 @@ def run_compliance_agent(case: Case, rules: dict, decision_preview: dict) -> Age
         "compliance", "cmp-privacy", "info",
         Bilingual(en="Privacy-by-design: PII stays inside the case boundary",
                   zh="隐私设计：个人信息不离开案件边界"),
-        Bilingual(en=("Only pseudonymised case content is used. In offline mode no data leaves the "
-                      "server; in live mode only sanitised, injection-checked text is sent to the "
-                      "configured model endpoint."),
-                  zh=("仅使用脱敏后的案件内容。离线模式下数据不离开服务器；实时模式下仅向已配置的"
-                      "模型端点发送经过注入检查的净化文本。")),
+        Bilingual(en=("Demo data only. Live narration receives counts, the action code and review flag. "
+                      "Offline narration uses local templates."),
+                  zh=("仅供虚构数据演示。实时摘要仅发送数量、建议操作代码及人工审核标识。离线摘要使用本地模板。")),
         evidence=[], confidence=0.95))
     findings.append(_finding(
         "compliance", "cmp-audit", "info",

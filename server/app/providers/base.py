@@ -7,7 +7,7 @@ Two implementations:
   labelled "simulated".
 - OpenAICompatProvider: any OpenAI-compatible HTTP endpoint (DashScope
   compatible-mode, DeepSeek, Moonshot, vLLM, Ollama, LM Studio...).
-  Content is injection-sanitised before being sent; output is validated.
+  Only counts and fixed decision fields are sent for narration.
 
 Swap vendors by changing three environment variables. Nothing else in the
 application knows which provider is active.

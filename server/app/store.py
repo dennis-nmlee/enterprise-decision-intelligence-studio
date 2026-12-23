@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from threading import RLock
 
 from .core.config import DATA_DIR, settings
 from .core.models import Analysis, Case
@@ -22,6 +23,7 @@ RULE_FILES = {
 
 class Store:
     def __init__(self) -> None:
+        self.lock = RLock()  # serialize local single-process analysis commits and rule writes
         self.runtime: Path = settings.ensure_runtime()
         self.audit = AuditLog(self.runtime)
         self.cases: dict[str, Case] = {}
@@ -72,51 +74,86 @@ class Store:
         return self.rules.get(scenario)
 
     def update_rules(self, scenario: str, payload: dict) -> dict:
-        merged = {**self.rules.get(scenario, {}), **payload}
-        merged["scenario"] = scenario
-        validate_rules(merged)
-        dst = self.runtime / "rules" / f"rules_{scenario}.json"
-        dst.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
-        self.rules[scenario] = merged
-        return merged
+        with self.lock:
+            prior = self.rules.get(scenario, {})
+            merged = {**prior, **payload}
+            for section in ("coverage", "thresholds", "compensation"):
+                if isinstance(payload.get(section), dict):
+                    merged[section] = {**prior.get(section, {}), **payload[section]}
+            merged["scenario"] = scenario
+            merged["version"] = prior.get("version", 0) + 1
+            validate_rules(merged)
+            return self._replace_rules(scenario, merged)
 
     def reset_rules(self, scenario: str) -> dict | None:
         src = RULE_FILES.get(scenario)
         if not src:
             return None
+        with self.lock:
+            defaults = json.loads(src.read_text(encoding="utf-8"))
+            defaults["version"] = self.rules[scenario]["version"] + 1
+            return self._replace_rules(scenario, defaults)
+
+    def _replace_rules(self, scenario: str, rules: dict) -> dict:
         dst = self.runtime / "rules" / f"rules_{scenario}.json"
-        dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
-        self.rules[scenario] = json.loads(dst.read_text(encoding="utf-8"))
-        return self.rules[scenario]
+        tmp = dst.with_suffix(".tmp")
+        tmp.write_text(json.dumps(rules, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        tmp.replace(dst)
+        self.rules[scenario] = rules
+        for case in self.cases.values():
+            if case.scenario == scenario:
+                self.analyses.pop(case.id, None)
+                case.status = "new"
+        return rules
+
+
+def _number(value, maximum=10**12):
+    return type(value) in (int, float) and 0 <= value <= maximum
+
+
+def _bilingual(label):
+    return isinstance(label, dict) and all(
+        isinstance(label.get(lang), str) and label[lang].strip() for lang in ("en", "zh")
+    )
 
 
 def validate_rules(rules: dict) -> None:
-    """User-readable validation errors; raises ValueError with bilingual text."""
-    problems: list[str] = []
-    th = rules.get("thresholds", {})
-    for key in ("auto_approve_max", "investigate_score", "auto_compensate_max"):
-        if key in th:
-            v = th[key]
-            if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
-                problems.append(f"thresholds.{key} must be a non-negative number / 必须为非负数字")
-    cov = rules.get("coverage", {})
-    if "deductible" in cov and (not isinstance(cov["deductible"], (int, float)) or cov["deductible"] < 0):
-        problems.append("coverage.deductible must be a non-negative number / 必须为非负数字")
-    if "limit" in cov and (not isinstance(cov["limit"], (int, float)) or cov["limit"] <= 0):
-        problems.append("coverage.limit must be a positive number / 必须为正数")
-    ind_key = "fraud_indicators" if "fraud_indicators" in rules else (
-        "risk_indicators" if "risk_indicators" in rules else None)
-    if ind_key:
-        for i, ind in enumerate(rules[ind_key]):
-            if not isinstance(ind, dict) or "id" not in ind or "weight" not in ind:
-                problems.append(f"{ind_key}[{i}] requires id and weight / 需要 id 与 weight")
-            elif not isinstance(ind["weight"], (int, float)) or not (0 <= ind["weight"] <= 100):
-                problems.append(f"{ind_key}[{i}].weight must be 0-100 / 权重须在 0-100 之间")
-    for i, doc in enumerate(rules.get("required_documents", [])):
-        if not isinstance(doc, dict) or "id" not in doc or "label" not in doc:
-            problems.append(f"required_documents[{i}] requires id and label / 需要 id 与 label")
-    if problems:
-        raise ValueError("; ".join(problems))
+    """Validate each shape read by checks, calculations and the legacy editor."""
+    if rules.get("currency", "CNY") != "CNY":
+        raise ValueError("Only CNY supported / 仅支持人民币")
+    for section in ("coverage", "thresholds", "compensation"):
+        items = rules.get(section, {})
+        if not isinstance(items, dict):
+            raise ValueError(f"{section} must be an object / 必须为对象")
+        for key, value in items.items():
+            if section == "compensation" and key == "carrier_recovery" and isinstance(value, bool):
+                continue
+            if not _number(value) or (key == "limit" and not value):
+                raise ValueError(f"{section} values must be non-negative, limits positive, up to 10^12 / "
+                                 "须为非负数，保额须为正数，上限为一万亿")
+    for name in ("fraud_indicators", "risk_indicators", "required_documents", "workflow_steps"):
+        rows = rules.get(name, [])
+        if not isinstance(rows, list):
+            raise ValueError(f"{name} must be an array / 必须为数组")
+        seen = set()
+        for row in rows:
+            if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
+                    or not row["id"].strip() or row["id"] in seen):
+                raise ValueError(f"{name} requires distinct IDs / 需要唯一标识")
+            seen.add(row["id"])
+            if name.endswith("indicators"):
+                if not _number(row.get("weight"), 100) or not _bilingual(row.get("text")):
+                    raise ValueError("Expected weight 0–100 and bilingual text / 权重为 0–100，须有双语说明")
+            elif not _bilingual(row.get("label")):
+                raise ValueError(f"{name} requires bilingual labels / 须有双语标签")
+            if name == "required_documents":
+                words = row.get("keywords", [])
+                condition = row.get("condition", "always")
+                if (not isinstance(words, list) or not all(isinstance(w, str) and w.strip() for w in words)
+                        or not isinstance(condition, str) or not re.fullmatch(
+                            r"always|refund_status == failed|loss_amount\s*>=\s*[0-9]{1,12}(?:\.[0-9]{1,2})?", condition
+                        )):
+                    raise ValueError("Check keywords and condition / 请检查关键词及条件")
 
 
 SCENARIO_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,30}$")

@@ -21,32 +21,36 @@ def _env_bool(name: str, default: bool = True) -> bool:
 @dataclass
 class Settings:
     mode: str = "offline"                      # "offline" | "live"
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     port: int = 8000
     runtime_dir: Path = field(default_factory=lambda: Path("./runtime"))
     seed_demo: bool = True
 
     # Optional live provider (OpenAI-compatible). Empty => offline only.
     provider_base_url: str = ""
-    provider_api_key: str = ""
+    provider_api_key: str = field(default="", repr=False)
     provider_model: str = ""
     provider_timeout: float = 30.0
 
     @classmethod
     def from_env(cls) -> "Settings":
+        try:
+            timeout = float(os.environ.get("EDIS_PROVIDER_TIMEOUT_SECONDS", "30"))
+        except ValueError:
+            timeout = 0
         s = cls(
             mode=os.environ.get("EDIS_MODE", "offline").strip().lower(),
-            host=os.environ.get("EDIS_HOST", "0.0.0.0"),
+            host=os.environ.get("EDIS_HOST", "127.0.0.1"),
             port=int(os.environ.get("EDIS_PORT", "8000")),
             seed_demo=_env_bool("EDIS_SEED_DEMO", True),
             provider_base_url=os.environ.get("EDIS_PROVIDER_BASE_URL", "").strip(),
             provider_api_key=os.environ.get("EDIS_PROVIDER_API_KEY", "").strip(),
             provider_model=os.environ.get("EDIS_PROVIDER_MODEL", "").strip(),
-            provider_timeout=float(os.environ.get("EDIS_PROVIDER_TIMEOUT_SECONDS", "30")),
+            provider_timeout=timeout,
         )
         if s.mode not in ("offline", "live"):
             s.mode = "offline"
-        if s.mode == "live" and not (s.provider_base_url and s.provider_api_key and s.provider_model):
+        if s.mode == "live" and not (s.provider_base_url and s.provider_api_key and s.provider_model and 0 < timeout <= 120):
             # No usable live configuration -> degrade to offline, never fail.
             s.mode = "offline"
         s.runtime_dir = Path(os.environ.get("EDIS_RUNTIME_DIR", "./runtime"))

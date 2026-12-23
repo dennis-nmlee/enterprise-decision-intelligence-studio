@@ -11,12 +11,18 @@ import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import RLock
 
 GENESIS = "0" * 16
 
 
+class AuditUnavailable(RuntimeError):
+    """Stop writes rather than silently continuing a damaged history."""
+
+
 class AuditLog:
     def __init__(self, directory: Path) -> None:
+        self._lock = RLock()
         self.path = directory / "audit" / "audit.jsonl"
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -24,20 +30,37 @@ class AuditLog:
         if not self.path.exists():
             return []
         entries = []
-        for line in self.path.read_text(encoding="utf-8").splitlines():
+        with self._lock:
+            try:
+                lines = self.path.read_text(encoding="utf-8").splitlines()
+            except UnicodeDecodeError:
+                return [{"invalid": True}]
+        for line in lines:
             line = line.strip()
             if line:
                 try:
-                    entries.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
+                    entry = json.loads(line)
+                    if not isinstance(entry, dict):
+                        raise ValueError
+                    entries.append(entry)
+                except ValueError:
+                    entries.append({"invalid": True})
         return entries
 
     def _head_hash(self) -> str:
         entries = self._read_entries()
+        if not self._valid(entries):
+            raise AuditUnavailable
         return entries[-1]["hash"] if entries else GENESIS
 
     def record(self, actor: str, action: str, target: str, detail: dict | None = None) -> dict:
+        with self._lock:
+            try:
+                return self._append(actor, action, target, detail)
+            except OSError:
+                raise AuditUnavailable from None
+
+    def _append(self, actor, action, target, detail):
         ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
         prev = self._head_hash()
         payload = json.dumps({
@@ -56,8 +79,14 @@ class AuditLog:
         return list(reversed(self._read_entries()))[:limit]
 
     def verify_chain(self) -> bool:
+        return self._valid(self._read_entries())
+
+    @staticmethod
+    def _valid(entries: list[dict]) -> bool:
         prev = GENESIS
-        for e in self._read_entries():
+        for e in entries:
+            if set(e) != {"ts", "actor", "action", "target", "detail", "prev", "hash"}:
+                return False
             payload = json.dumps({
                 "ts": e["ts"], "actor": e["actor"], "action": e["action"],
                 "target": e["target"], "detail": e["detail"],

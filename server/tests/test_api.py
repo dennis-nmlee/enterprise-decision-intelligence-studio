@@ -96,7 +96,7 @@ def test_approval_requires_named_human(client):
     client.post(f"/api/cases/{cid}/analyze")
     r = client.post(f"/api/cases/{cid}/approve", json={"approver": "  ", "comment": ""})
     assert r.status_code == 422
-    ok = client.post(f"/api/cases/{cid}/approve", json={"approver": "Dennis Lee", "comment": "agree"})
+    ok = client.post(f"/api/cases/{cid}/approve", json={"approver": "Reviewer-01", "comment": "agree"})
     assert ok.status_code == 200
     assert ok.json()["ok"] is True
 

@@ -23,7 +23,7 @@ class SimulatedProvider:
         n_findings = len(analysis.findings)
         high = [f for f in analysis.findings if f.severity == "high"]
         n_missing = len(analysis.missing_documents)
-        n_quarantine = len(analysis.quarantine)
+        n_quarantine = len({q.doc_id for q in analysis.quarantine})
         fraud = round(decision.fraud_score) if decision else 0
         action = decision.action if decision else "monitor"
         en = (
