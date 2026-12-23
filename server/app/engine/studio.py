@@ -162,7 +162,7 @@ def _extract(parts: list, kinds: list[str], retry: bool) -> tuple[int, list]:
 
 
 _CAVEAT = re.compile(r"\b(?:USD|HKD|SGD|EUR|JPY|GBP|AUD|CAD|CHF|KRW|THB)\b|[€$£]|美元|港币|日元|欧元|英镑|新加坡元|"
-                     r"\b(?:cancelled|canceled|withdrawn|superseded|revoked|void|invalidated|disputed|unconfirmed|retracted)\b|作废|撤销|已取消|撤回|有争议|尚未确认|待确认", re.IGNORECASE | re.ASCII)
+                     r"\b(?:cancelled|canceled|withdrawn|superseded|revoked|void|invalidated|disputed|unconfirmed|retracted)\b|作废|撤销|已取消|撤回|有争议|尚未确认|待确认|已支付|已付款|已结清|已付清|勿重复付|暂停支付|禁止付款|不可付款|不得付款|勿支付|\b(?:already (?:paid|settled)|paid in full|do not pay|stop payment|payment (?:complete|on hold)|duplicate (?:invoice|payment))\b", re.IGNORECASE | re.ASCII)
 _FIELD = re.compile(r"\b(?:po|purchase order|receipt|delivery|invoice|credit|quote|refund|quotation)\b|采购单|订单|验收|收货|发票|贷项|报价|退款", re.IGNORECASE | re.ASCII)
 _MISSING = re.compile(r"\b(?:no(?![.]?[:： ]{0,4}[a-z_-]{0,31}[0-9])|not|pending|missing|absent|unknown|rejected|invalid|unavailable|unverified|denied|none)\b|未|没有|无|缺失|缺少|未知|拒绝", re.IGNORECASE | re.ASCII)
 

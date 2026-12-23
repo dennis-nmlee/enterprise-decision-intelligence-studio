@@ -13,6 +13,7 @@ from app.engine.studio import analyze, defaults
 
 _BASE = "PO: 400 | Receipt: 400 | Invoice: 400"
 _UNCERTAIN = [
+    "Already paid. Do not pay again.", "该笔款项已支付，请勿重复付款。", "Payment on hold", "禁止付款",
     "Invoice withdrawn", "发票作废", "Credit: missing", "No receipt", "验收金额尚未确认",
     "Currency: HKD", "金额以美元结算", "Credit: -450", "Invoice not CNY 400", "Credit: 1,2.00",
     "Invoice: 400.001", "Invoice: 4e2", "Invoice: NaN", "Invoice20261222", "Invoice-400.00",

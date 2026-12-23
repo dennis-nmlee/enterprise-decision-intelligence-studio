@@ -322,7 +322,7 @@
             regulator: t('Regulator mentioned. Refer to service lead.', '涉及监管投诉，转交客服主管。'),
             missing: t('Request missing evidence', '请补交材料') + ' · ' + list(a.missing),
             unknown:
-              t('Unresolved text. Check labels and currency', '存在未识别内容，请核对字段及币种') +
+              t('Unresolved text. Check labels, currency and payment status', '存在未识别内容，请核对字段、币种及付款状态') +
               ' · ' +
               a.unknown.join(', '),
             limit: t('Amount exceeds the reviewer’s limit.', '金额超过复核权限。'),
@@ -483,7 +483,7 @@
       locked = ['approved', 'rejected'].includes(c.history[0]?.event);
     const blocked = ['hold', 'escalate'].includes(a.decision);
     return `<div class="split"><section class="panel"><h2>${t('Human review', '人工复核')}</h2>
- <p>${t('Simulated identity. This records a local opinion and never releases funds.', '身份仅为模拟。复核只记录本地意见，不会付款。')}</p>
+ <p>${t('Simulated identity. Verify transaction IDs, independent records and payment history separately. No funds move.', '身份仅为模拟。请另行核对交易编号、单据独立性和付款记录。复核不会付款。')}</p>
  ${
    locked
      ? `<p class="note">${L(c.history[0].event)} · ${t('Edit evidence or rules to reopen.', '修改证据或规则即可重新复核。')}</p>`
@@ -738,7 +738,12 @@
       );
     }
   }
+  function clearNotice() {
+    clearTimeout(timer);
+    $('#notice').textContent = '';
+  }
   function navigate(view) {
+    clearNotice();
     page = view;
     render();
     $('nav [aria-current]').focus({ preventScroll: true });
@@ -918,6 +923,7 @@
         render();
         break;
       case 'lang':
+        clearNotice();
         zh = !zh;
         persist();
         render();

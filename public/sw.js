@@ -2,7 +2,7 @@
 // Bump revision whenever any entry changes.
 const base = self.registration.scope,
   prefix = 'edis:' + base + ':',
-  cache = prefix + '2.0.2';
+  cache = prefix + '2.0.3';
 const urls = ['./', 'index.html', 'studio.css', 'engine.js', 'app.js', 'mark.svg'].map(
   (path) => new URL(path, base).href,
 );

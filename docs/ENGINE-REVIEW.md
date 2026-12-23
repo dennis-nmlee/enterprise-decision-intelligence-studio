@@ -50,3 +50,7 @@ All checks passed!
 ```
 
 The warning was an AnyIO pytest plugin deprecation for `CallSpec2`. One test compares both engines over 25 regression inputs and 3,850 combinations of labels, separators, currencies and amount forms. Node is required for this comparison. These probes check agreement, including rejection behavior. They have no independent accuracy labels. See the [separate evaluation](../evaluation/README.md) for independently authored outcomes and source checks.
+
+### Subsequent release challenge
+
+A separate commercial review found that an otherwise matched invoice marked “Already paid. Do not pay again.” or “该笔款项已支付，请勿重复付款。” still routed as ready. The release now holds these cases and selected stop-payment phrases. Four regression cases extend the earlier 42-test run. Settlement and document identity still need independent verification against the system of record. The file hashes above identify the earlier candidate only. See the final [run](../evaluation/results.json) for the shipping engine hashes.
