@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r server/requirements.txt
 
 COPY server ./server
 COPY web ./web
+COPY public ./public
 
 # Run from /app/server so the packaged rules and data resolve correctly.
 WORKDIR /app/server

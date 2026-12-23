@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from .agents.orchestrator import evidence_graph_payload, run_analysis
 from .core.config import VERSION, settings
+from .engine.studio import analyze as analyze_studio
 from .engine.dashboard import compute_metrics, load_ops
 from .providers.openai_compat import OpenAICompatProvider
 from .providers.simulated import SimulatedProvider
@@ -301,5 +302,18 @@ async def http_exception_handler(request, exc: HTTPException):  # noqa: ANN001
     return JSONResponse(status_code=exc.status_code, content={"error": {"en": str(detail), "zh": str(detail)}})
 
 
+@app.post("/api/v2/analyze")
+def analyze_editable_case(payload: dict) -> dict:
+    """Stateless local parity route. The public app never posts here."""
+    try:
+        return analyze_studio(payload)
+    except ValueError as exc:
+        raise err(422, f"Check the case and policy ({exc}).",
+                  f"请核对案件和规则（{exc}）。") from exc
+
+
 # ---------------------------------------------------------------- static
+studio_dir = WEB_DIR.parent / "public"
+if studio_dir.is_dir():
+    app.mount("/studio", StaticFiles(directory=str(studio_dir), html=True), name="studio")
 app.mount("/", StaticFiles(directory=str(WEB_DIR), html=True), name="web")
