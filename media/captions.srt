@@ -1,0 +1,89 @@
+1
+00:00:00,000 --> 00:00:05,000
+The supplier billed ¥46,800 against a ¥45,000 order.
+采购订单为 45,000 元，供应商却开了 46,800 元的发票。
+
+2
+00:00:05,000 --> 00:00:10,000
+The warehouse accepted ¥45,000. Who agreed to express freight?
+仓库确认收货金额为 45,000 元。谁同意了加急运费？
+
+3
+00:00:10,000 --> 00:00:15,000
+The ¥1,800 difference exceeds the ¥100 tolerance.
+差额为 1,800 元，超过了 100 元的容差。
+
+4
+00:00:15,000 --> 00:00:20,000
+Raise the tolerance to ¥2,000. The extra charge is still there.
+放宽容差到 2,000 元后，案件可送审，但这笔费用依然存在。
+
+5
+00:00:20,000 --> 00:00:24,000
+Restore the original rule and check the evidence.
+恢复原规则，回到证据核查。
+
+6
+00:00:24,000 --> 00:00:29,000
+Suppose the supplier issues a ¥1,800 credit note.
+假设供应商为这笔费用开具了 1,800 元的贷项通知单。
+
+7
+00:00:29,000 --> 00:00:34,000
+The net invoice now matches the order and receipt at ¥45,000.
+抵扣后净额为 45,000 元，与订单及验收单一致。
+
+8
+00:00:34,000 --> 00:00:39,000
+Local rules retry unfamiliar labels once. No model is called.
+本地规则会对未识别的字段重试一次。全程未调用大模型。
+
+9
+00:00:39,000 --> 00:00:44,000
+Inspect the exact inputs and the calculation in fen.
+展开计算工具，按分核对输入与结果。
+
+10
+00:00:44,000 --> 00:00:50,000
+A simulated reviewer records a reason before signing off.
+模拟复核人填写理由后签核。
+
+11
+00:00:50,000 --> 00:00:54,000
+The local history records the approval. No money moves.
+本地记录保留审批意见，系统不会付款。
+
+12
+00:00:54,000 --> 00:00:59,000
+A ¥4,800 repair quote gives a ¥3,800 payout estimate.
+维修报价为 4,800 元，预计赔付 3,800 元。
+
+13
+00:00:59,000 --> 00:01:04,000
+Set the deductible to ¥4,000. The estimate drops to ¥800.
+将免赔额改为 4,000 元后，预计赔付降至 800 元。
+
+14
+00:01:04,000 --> 00:01:09,000
+Another claim has two competing quotes and a suspect email.
+另一起理赔中有两份相互冲突的报价和一封可疑邮件。
+
+15
+00:01:09,000 --> 00:01:14,000
+The system excludes the ¥1 quote and flags the dispute.
+系统隔离了含 1 元报价的邮件，仍需调查另外两份报价的差异。
+
+16
+00:01:14,000 --> 00:01:19,000
+The example assumes a first-year net benefit of ¥24,000.
+按示例假设计算，首年净收益为 24,000 元。
+
+17
+00:01:19,000 --> 00:01:25,000
+If saved time has no cash value, year one loses ¥120,000.
+若省下的工时无法转化为收益，首年将亏损 120,000 元。
+
+18
+00:01:25,000 --> 00:01:30,000
+Switch to Chinese. The same assumptions still argue against rollout.
+切换到中文后，假设不变。按此测算，建议暂缓推广。
