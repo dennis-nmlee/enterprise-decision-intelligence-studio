@@ -1,0 +1,109 @@
+commit abcfc9ae7319db5ffb35bdf48116833399f4a13b
+Python 3.12.16 Linux x86_64
+Chromium 158.0.8127.0
+Viewport 1440 1000 touch False
+PASS 1 signed-out first render
+Loopback cold browser, ms 268.5
+PASS 2 no session cookie
+PASS 3 receipt provenance
+PASS 4 invoice source
+PASS 5 escalation cannot be approved
+PASS 6 explicit rejection
+PASS 7 invalid change atomic
+PASS 8 policy changes route, not balance
+PASS 9 what-if preview
+PASS 10 matching credit reconciled
+PASS 11 alternate extraction and verification
+PASS 12 simulated signoff
+Automated first journey seconds 1.09
+PASS 13 refresh restores decision
+PASS 14 edit reopens approval
+PASS 15 remove record
+PASS 16 prior payment warning overrides agreement
+PASS 17 reset clears past actions
+axe 1440 evidence ['4.14.1', 20, ['color-contrast'], []]
+PASS 18 Simplified Chinese document language
+PASS 19 Chinese no overflow rules
+axe Chinese rules ['4.14.1', 21, ['color-contrast'], []]
+PASS 20 Chinese no overflow review
+axe Chinese review ['4.14.1', 21, ['color-contrast'], []]
+PASS 21 Chinese no overflow trace
+axe Chinese trace ['4.14.1', 21, ['color-contrast'], []]
+PASS 22 Chinese no overflow value
+axe Chinese value ['4.14.1', 22, ['color-contrast'], []]
+PASS 23 Chinese no overflow evidence
+axe Chinese evidence ['4.14.1', 20, ['color-contrast'], []]
+PASS 24 keyboard focus
+axe editor ['4.14.1', 18, [], []]
+PASS 25 keyboard closes editor
+PASS 26 guided tour exits
+PASS 27 new case missing receipt and invoice
+PASS 28 unsupported file
+PASS 29 bad JSON preserves draft
+PASS 30 TXT and JSON parse, fen and timeline
+PASS 31 lead threshold
+PASS 32 lead accepted
+PASS 33 no markup execution or injected credit
+PASS 34 case switch clears obsolete feedback
+PASS 35 original deductible example
+PASS 36 recalculated motor
+PASS 37 conflict and containment
+PASS 38 complaint escalation
+PASS 39 business example
+PASS 40 business downside
+PASS 41 cached offline refresh
+PASS 42 offline changes
+PASS 43 corruption recovery
+PASS 44 no external resources or writes
+PASS 45 no JavaScript errors
+Viewport 390 844 touch True
+PASS 46 signed-out first render
+Loopback cold browser, ms 142.3
+PASS 47 no session cookie
+PASS 48 receipt provenance
+PASS 49 invoice source
+PASS 50 escalation cannot be approved
+PASS 51 explicit rejection
+PASS 52 invalid change atomic
+PASS 53 policy changes route, not balance
+PASS 54 what-if preview
+PASS 55 matching credit reconciled
+PASS 56 alternate extraction and verification
+PASS 57 simulated signoff
+Automated first journey seconds 0.93
+PASS 58 refresh restores decision
+PASS 59 edit reopens approval
+PASS 60 remove record
+PASS 61 prior payment warning overrides agreement
+PASS 62 reset clears past actions
+axe 390 evidence ['4.14.1', 20, ['color-contrast'], []]
+PASS 63 Simplified Chinese document language
+PASS 64 Chinese no overflow rules
+PASS 65 Chinese no overflow review
+PASS 66 Chinese no overflow trace
+PASS 67 Chinese no overflow value
+PASS 68 Chinese no overflow evidence
+PASS 69 new case missing receipt and invoice
+PASS 70 unsupported file
+PASS 71 bad JSON preserves draft
+PASS 72 TXT and JSON parse, fen and timeline
+PASS 73 lead threshold
+PASS 74 lead accepted
+PASS 75 no markup execution or injected credit
+PASS 76 case switch clears obsolete feedback
+PASS 77 original deductible example
+PASS 78 recalculated motor
+PASS 79 conflict and containment
+PASS 80 complaint escalation
+PASS 81 business example
+PASS 82 business downside
+PASS 83 cached offline refresh
+PASS 84 offline changes
+PASS 85 corruption recovery
+PASS 86 no external resources or writes
+PASS 87 no JavaScript errors
+PASS 88 320 zh-CN no overflow
+PASS 89 360 zh-CN no overflow
+PASS 90 768 zh-CN no overflow
+PASS 91 1024 zh-CN no overflow
+journey assertions passed 91 accessibility findings []

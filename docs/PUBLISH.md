@@ -27,18 +27,6 @@ git -C ../edis-pages push "$origin" HEAD:refs/heads/edis-pages --force-with-leas
 
 Select edis-pages and the root in Settings → Pages. After the first build use the actual URL reported by GitHub. Verify anonymous load at the repository subpath, English and Chinese, a real edit and reset, and the video before changing any portfolio link. The GitHub CI definition tests code but never deploys or merges.
 
-## Transferring the development history
+## Development branch
 
-When working from a handoff bundle, verify the refs and history locally before pushing. The GitHub connection must have access to that repository's contents and workflow files. Keep the existing main branch intact.
-
-```sh
-git clone -b edis-v2 EDIS-v2.bundle edis-review
-cd edis-review
-git fsck --full
-git merge-base --is-ancestor 6057ff179f56e8568a41a67b6b633536ed880575 HEAD
-git log --oneline 6057ff1..HEAD
-git remote add github https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio.git
-git push github HEAD:refs/heads/edis-v2
-```
-
-If the destination has moved, inspect the change before reconciling it. Never force-push main.
+Use [edis-v2](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/tree/edis-v2) for review. The original main branch is preserved. Deployments here used a static HTTPS origin while GitHub authorization was being resolved. The loader and application use relative paths and the acceptance harness serves the site below a nested path.

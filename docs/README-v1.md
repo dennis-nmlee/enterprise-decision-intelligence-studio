@@ -4,7 +4,7 @@
 
 **Evidence-led investigation & decision platform for complex case work — bilingual (EN/中文), offline-capable, vendor-neutral.**
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/) [![Offline demo](https://img.shields.io/badge/demo-offline%20%2B%20zero%20cost-8b5a00)](#-run-it-in-5-minutes)
+[![CI](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dennis-nmlee/enterprise-decision-intelligence-studio/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](../LICENSE) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/) [![Offline demo](https://img.shields.io/badge/demo-offline%20%2B%20zero%20cost-8b5a00)](#-run-it-in-5-minutes)
 
 ---
 
@@ -171,4 +171,4 @@ CI (`.github/workflows/ci.yml`): Python 3.11, full test suite, plus a boot smoke
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE). Dependencies (FastAPI, uvicorn, pydantic, httpx, pytest) are permissively licensed.
+Apache-2.0 — see [LICENSE](../LICENSE). Dependencies (FastAPI, uvicorn, pydantic, httpx, pytest) are permissively licensed.
